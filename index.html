@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Super Password Generator 2026</title>
+  <style>
+    :root {
+      --bg: #0f0c29;
+      --bg-gradient: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      --card: rgba(255,255,255,0.08);
+      --text: #e0e0ff;
+      --accent: #00f0ff;
+      --success: #00ff9d;
+      --warning: #ffcc00;
+      --danger: #ff3366;
+      --border: rgba(0,240,255,0.2);
+    }
+
+    [data-theme="light"] {
+      --bg: #f0f4ff;
+      --bg-gradient: linear-gradient(135deg, #e0e7ff, #c3dafe);
+      --card: rgba(255,255,255,0.75);
+      --text: #1e293b;
+      --accent: #6366f1;
+      --border: rgba(99,102,241,0.3);
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      min-height:100vh;
+      background: var(--bg-gradient);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 15px;
+      transition: background 0.6s ease;
+    }
+
+    .container {
+      background: var(--card);
+      backdrop-filter: blur(16px);
+      border-radius: 24px;
+      padding: 32px 24px;
+      width: 100%;
+      max-width: 520px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+      border: 1px solid var(--border);
+      transition: all 0.4s ease;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 2.4rem;
+      margin-bottom: 8px;
+      background: linear-gradient(90deg, var(--accent), #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle { text-align:center; opacity:0.7; margin-bottom:28px; }
+
+    .password-box {
+      background: rgba(0,0,0,0.25);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 24px;
+      font-family: 'Courier New', monospace;
+      font-size: 1.4rem;
+      word-break: break-all;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      position: relative;
+    }
+
+    #password { 
+      flex:1; 
+      background:transparent; 
+      border:none; 
+      color:inherit; 
+      font-size:inherit; 
+      outline:none; 
+      min-width:0;
+    }
+
+    .copy-btn {
+      background: var(--accent);
+      border:none;
+      color:#000;
+      padding:10px 18px;
+      border-radius:10px;
+      cursor:pointer;
+      font-weight:bold;
+      transition: all 0.3s;
+      white-space:nowrap;
+    }
+
+    .copy-btn:hover { transform:scale(1.05); background:#00d0e0; }
+
+    .theme-toggle {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: rgba(255,255,255,0.15);
+      border:none;
+      color:var(--text);
+      padding:10px;
+      border-radius:50%;
+      cursor:pointer;
+      font-size:1.2rem;
+    }
+
+    .options { margin:24px 0; }
+
+    .option {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin:16px 0;
+      font-size:1.1rem;
+    }
+
+    input[type="range"] { width:58%; accent-color:var(--accent); }
+
+    .length-value {
+      background:rgba(255,255,255,0.15);
+      padding:6px 12px;
+      border-radius:8px;
+      min-width:50px;
+      text-align:center;
+    }
+
+    .strength {
+      margin:20px 0;
+      display:flex;
+      align-items:center;
+      gap:12px;
+      font-size:1.15rem;
+      font-weight:bold;
+    }
+
+    .strength-bar {
+      height:14px;
+      flex:1;
+      background:rgba(0,0,0,0.3);
+      border-radius:7px;
+      overflow:hidden;
+    }
+
+    .bar-fill {
+      height:100%;
+      width:0%;
+      transition:width 0.5s ease, background 0.4s;
+      background:var(--danger);
+    }
+
+    .generate-btn {
+      width:100%;
+      padding:18px;
+      background:linear-gradient(90deg, #ff3366, #ff6699);
+      border:none;
+      border-radius:16px;
+      color:white;
+      font-size:1.4rem;
+      font-weight:bold;
+      cursor:pointer;
+      transition:all 0.3s;
+      margin-top:16px;
+    }
+
+    .generate-btn:hover {
+      transform:translateY(-3px);
+      box-shadow:0 10px 30px rgba(255,51,102,0.4);
+    }
+
+    .history {
+      margin-top:28px;
+      padding-top:20px;
+      border-top:1px solid var(--border);
+    }
+
+    .history h3 { margin-bottom:12px; opacity:0.8; }
+
+    .history-item {
+      background:rgba(255,255,255,0.08);
+      padding:10px 14px;
+      border-radius:10px;
+      margin:8px 0;
+      font-family:monospace;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      cursor:pointer;
+      transition:0.2s;
+    }
+
+    .history-item:hover { background:rgba(255,255,255,0.15); }
+
+    @media (max-width:480px) {
+      .password-box { flex-direction:column; font-size:1.2rem; }
+      .copy-btn { width:100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <button class="theme-toggle" id="themeBtn">☀️</button>
+
+  <div class="container">
+    <h1>Super Password Gen</h1>
+    <p class="subtitle">2026 Edition – Secure & Memorable</p>
+
+    <div class="password-box">
+      <input type="text" id="password" readonly value="Click Generate!">
+      <button class="copy-btn" id="copyBtn">Copy</button>
+    </div>
+
+    <div class="options">
+      <div class="option">
+        <label>Length / Words</label>
+        <div>
+          <input type="range" id="length" min="8" max="32" value="16">
+          <span class="length-value" id="lengthValue">16</span>
+        </div>
+      </div>
+
+      <div class="option">
+        <label>Passphrase Mode (Memorable)</label>
+        <input type="checkbox" id="passphraseMode">
+      </div>
+
+      <div class="option">
+        <label>Uppercase</label>
+        <input type="checkbox" id="uppercase" checked>
+      </div>
+
+      <div class="option">
+        <label>Lowercase</label>
+        <input type="checkbox" id="lowercase" checked>
+      </div>
+
+      <div class="option">
+        <label>Numbers</label>
+        <input type="checkbox" id="numbers" checked>
+      </div>
+
+      <div class="option">
+        <label>Symbols</label>
+        <input type="checkbox" id="symbols" checked>
+      </div>
+
+      <div class="option">
+        <label>Exclude Similar (0O1lI)</label>
+        <input type="checkbox" id="excludeSimilar" checked>
+      </div>
+    </div>
+
+    <div class="strength">
+      <span>Strength:</span>
+      <div class="strength-bar"><div class="bar-fill" id="strengthBar"></div></div>
+      <span id="strengthText">—</span>
+    </div>
+
+    <button class="generate-btn" id="generateBtn">Generate Super Password</button>
+
+    <div class="history" id="historySection">
+      <h3>Recent Passwords</h3>
+      <div id="historyList"></div>
+    </div>
+  </div>
+
+  <script>
+    const passwordInput = document.getElementById('password');
+    const lengthSlider = document.getElementById('length');
+    const lengthValue = document.getElementById('lengthValue');
+    const passphraseMode = document.getElementById('passphraseMode');
+    const uppercase = document.getElementById('uppercase');
+    const lowercase = document.getElementById('lowercase');
+    const numbers = document.getElementById('numbers');
+    const symbols = document.getElementById('symbols');
+    const excludeSimilar = document.getElementById('excludeSimilar');
+    const generateBtn = document.getElementById('generateBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const strengthBar = document.getElementById('strengthBar');
+    const strengthText = document.getElementById('strengthText');
+    const historyList = document.getElementById('historyList');
+    const themeBtn = document.getElementById('themeBtn');
+
+    let history = [];
+
+    // Theme toggle
+    themeBtn.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme');
+      const next = current === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      themeBtn.textContent = next === 'light' ? '🌙' : '☀️';
+    });
+
+    // Auto theme from system
+    if (window.matchMedia('(prefers-color-scheme: light)').matches) {
+      document.documentElement.setAttribute('data-theme', 'light');
+      themeBtn.textContent = '🌙';
+    }
+
+    lengthSlider.addEventListener('input', () => {
+      lengthValue.textContent = lengthSlider.value;
+    });
+
+    function getSecureRandom(max) {
+      return crypto.getRandomValues(new Uint32Array(1))[0] % max;
+    }
+
+    function generatePassword() {
+      const len = +lengthSlider.value;
+      const isPassphrase = passphraseMode.checked;
+
+      if (isPassphrase) {
+        // Memorable passphrase (4-7 words)
+        const words = [
+          "apple","banana","cat","dog","elephant","fish","guitar","house",
+          "ice","jungle","kite","lemon","mountain","notebook","ocean","panda",
+          "queen","river","sun","tiger","umbrella","violet","whale","xray","yoga","zebra",
+          "cloud","dream","forest","galaxy","happy","island","journey","key","light","moon"
+        ];
+        const wordCount = Math.max(4, Math.min(7, Math.floor(len / 5)));
+        let pass = [];
+        for (let i = 0; i < wordCount; i++) {
+          pass.push(words[getSecureRandom(words.length)]);
+        }
+        passwordInput.value = pass.join('-') + (Math.floor(Math.random()*90)+10);
+      } else {
+        // Classic strong password
+        let chars = "";
+        if (uppercase.checked) chars += "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        if (lowercase.checked) chars += "abcdefghijklmnopqrstuvwxyz";
+        if (numbers.checked)   chars += "23456789"; // removed 0 and 1 for better readability
+        if (symbols.checked)   chars += "!@#$%^&*()_+-=[]{};:,.<>?/~";
+
+        if (excludeSimilar.checked) {
+          chars = chars.replace(/[OIl]/g, ''); // already avoided 0,1
+        }
+
+        if (chars.length === 0) {
+          alert("Select at least one character type!");
+          return;
+        }
+
+        let pass = "";
+        for (let i = 0; i < len; i++) {
+          pass += chars[getSecureRandom(chars.length)];
+        }
+        passwordInput.value = pass;
+      }
+
+      updateStrength(passwordInput.value);
+      addToHistory(passwordInput.value);
+    }
+
+    function updateStrength(p) {
+      if (!p) return;
+
+      let score = 0;
+      if (p.length >= 12) score += 3;
+      if (p.length >= 16) score += 3;
+      if (/[A-Z]/.test(p)) score += 2;
+      if (/[a-z]/.test(p)) score += 1;
+      if (/[0-9]/.test(p)) score += 2;
+      if (/[^A-Za-z0-9]/.test(p)) score += 3;
+      if (p.includes('-')) score += 4; // passphrase bonus
+
+      let percent = Math.min(100, score * 6.5);
+      let text = "Weak 😟";
+      let color = "var(--danger)";
+
+      if (score >= 8)  { text = "Good 👍"; color = "var(--warning)"; }
+      if (score >= 12) { text = "Strong 💪"; color = "var(--success)"; }
+      if (score >= 16) { text = "Excellent 🔥"; color = "#00ff9d"; }
+
+      strengthBar.style.width = percent + "%";
+      strengthBar.style.background = color;
+      strengthText.textContent = text;
+      strengthText.style.color = color;
+    }
+
+    function addToHistory(pass) {
+      history.unshift(pass);
+      if (history.length > 5) history.pop();
+
+      historyList.innerHTML = "";
+      history.forEach(p => {
+        const div = document.createElement('div');
+        div.className = 'history-item';
+        div.innerHTML = `<span>\( {p}</span><button onclick="navigator.clipboard.writeText(' \){p.replace(/'/g, "\\'")}')">Copy</button>`;
+        div.addEventListener('click', () => {
+          passwordInput.value = p;
+          updateStrength(p);
+        });
+        historyList.appendChild(div);
+      });
+    }
+
+    generateBtn.addEventListener('click', generatePassword);
+
+    copyBtn.addEventListener('click', async () => {
+      const text = passwordInput.value;
+      if (!text) return;
+
+      try {
+        await navigator.clipboard.writeText(text);
+        const orig = copyBtn.textContent;
+        copyBtn.textContent = "Copied! ✓";
+        copyBtn.style.background = "var(--success)";
+        setTimeout(() => {
+          copyBtn.textContent = orig;
+          copyBtn.style.background = "var(--accent)";
+        }, 1800);
+      } catch {
+        alert("Copy failed – long press & copy manually");
+      }
+    });
+
+    // Initial generate
+    generatePassword();
+  </script>
+</body>
+</html>
